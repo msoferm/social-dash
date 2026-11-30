@@ -1,5 +1,6 @@
 import { NavLink, Outlet } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import StaleDataBanner from "./StaleDataBanner";
 
 export default function Layout() {
   const { profile, user, signOut } = useAuth();
@@ -17,6 +18,7 @@ export default function Layout() {
           <button className="ghost" onClick={signOut}>יציאה</button>
         </div>
       </header>
+      <StaleDataBanner />
       <main className="content">
         <Outlet />
       </main>

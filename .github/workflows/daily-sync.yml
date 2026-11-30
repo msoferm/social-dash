@@ -5,6 +5,10 @@ on:
     - cron: "0 4 * * *" # 04:00 UTC ≈ 07:00 בישראל
   workflow_dispatch: {}
 
+permissions:
+  contents: read
+  actions: write
+
 jobs:
   sync:
     runs-on: ubuntu-latest
@@ -33,3 +37,11 @@ jobs:
           node fetch_instagram.mjs || true
           node sync_meta_calendar.mjs || true
           node fetch_facebook_ads.mjs || true
+      # גיטהאב מכבה workflows מתוזמנים אחרי 60 יום בלי פעילות בקוד; הפעלה מחדש מאפסת את הספירה
+      - name: Keep scheduled workflows enabled
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/daily-sync.yml/enable"
+          gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/post-worker.yml/enable"
